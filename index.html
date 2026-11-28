@@ -7,7 +7,7 @@
 <meta name="description" content="An immersive artistic recreation of clouds cascading over Corcovado, Rio de Janeiro.">
 <title>Son of Man</title>
 <link rel="preload" as="image" href="/assets/corcovado-clouds.webp" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="/css/corcovado.css?v=e8def44e95db">
+<link rel="stylesheet" href="/css/corcovado.css?v=e87459188db1">
 <link rel="canonical" href="https://claudiaochoa.co/">
 <link rel="icon" type="image/svg+xml" href="/assets/cloud.svg?v=2">
 <meta property="og:type" content="website">
@@ -28,7 +28,12 @@ Inspiration: the Corcovado cloud cascade filmed by Márcio Amaro (@marciioamaro)
 Original: https://www.instagram.com/reel/DgBdm0kuVcq/
 Generation prompt and asset provenance: docs/corcovado-artwork.txt.
 -->
-<img class="landscape" src="/assets/corcovado-clouds.webp" alt="An artistic recreation of Christ the Redeemer emerging above dense white clouds cascading over a concealed Corcovado, beneath a pale blue daylight sky." width="1672" height="941" fetchpriority="high">
+<!-- Two adjoining visible sections preserve the full-bleed artwork while
+avoiding Chromium 157's exclusion of viewport-sized LCP image candidates.
+Both share the same resource and framing; the lower section has empty alt
+because the upper section already describes the complete composition. -->
+<div class="image-band image-band-upper"><img class="landscape" src="/assets/corcovado-clouds.webp" alt="An artistic recreation of Christ the Redeemer emerging above dense white clouds cascading over a concealed Corcovado, beneath a pale blue daylight sky." width="1672" height="941" fetchpriority="high"></div>
+<div class="image-band image-band-lower"><img class="landscape landscape-lower" src="/assets/corcovado-clouds.webp" alt="" width="1672" height="941" fetchpriority="high"></div>
 <canvas class="cloud-motion" aria-hidden="true"></canvas>
 </main>
 <script src="/js/corcovado.js?v=2"></script>

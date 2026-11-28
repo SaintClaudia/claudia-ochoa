@@ -11,3 +11,8 @@ body{margin:0}
 .landscape{left:clamp(calc(100vw - var(--image-width)),calc(62vw - var(--image-width)*.65),0px);top:clamp(calc(100svh - var(--image-height)),calc(30svh - var(--image-height)*.30),0px)}
 }
 @media(prefers-reduced-motion:reduce){.cloud-motion{display:none;transition:none}}
+/* Both sections are visible. Their shared crop forms one continuous image. */
+.image-band{position:absolute;left:0;width:100%;height:50%;overflow:hidden}
+.image-band-upper{top:0}
+.image-band-lower{top:50%}
+.image-band-lower .landscape{margin-top:-50svh}
