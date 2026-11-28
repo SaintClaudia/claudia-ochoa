@@ -9,3 +9,5 @@ Prompt: Create a realistic photographic artistic reconstruction of the Corcovado
 
 Revision 3: assets/corcovado-clouds-v3.png. Built-in Imagegen edit of v2.
 Prompt: Remove all trees and foliage in the bottom-left corner and bottom edge; fill with matching blue-gray clouds. Preserve statue, sky, composition, lighting, and all other clouds. Do not crop or add text.
+
+Web delivery derivative: assets/corcovado-clouds.webp, encoded from the original PNG with Sharp (quality 90, effort 6), preserving 1672 × 941 dimensions. The original PNG remains available for social previews and source preservation.

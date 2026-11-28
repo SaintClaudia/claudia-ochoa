@@ -35,3 +35,9 @@ The ignored redesign/corcovado directory is the session concept snapshot. Root f
 Static release commit 333aca3 passed Site checks and GitHub Pages deployment. The edge Worker was deployed as version 0166329f-ebc0-46c1-bdbf-ece5f459c92b on November 27, 2026 (local time). All six edge tests passed before deployment.
 
 Live checks confirmed the homepage, cloud image, animation script, /work/, and About return 200. The homepage serves the first-party CSP and its Markdown representation; archived pages retain their legacy CSP and return noindex, follow. Both retired assistant endpoints return 410.
+
+## Performance optimization (local, awaiting publication)
+
+The homepage now loads a 45,486-byte WebP derivative instead of the 1,565,912-byte PNG (97.1% smaller); social previews retain the PNG. CSS computes the original framing before first paint, replacing load-time image resizing. Animation initialization waits for image decode and paint, yields between setup stages, and polls parallel shader compilation where supported. Reduced-motion visitors skip WebGL initialization.
+
+Local Lighthouse checks scored 100 on mobile and desktop, with zero measured blocking time and zero layout shift. Mobile FCP/LCP were 0.8s/1.4s; desktop 0.2s/0.3s. These are local lab results, not a guarantee of hosted PageSpeed scores; full-viewport artwork may still be excluded by Chromium’s LCP heuristics. Native Chrome showed an active animation canvas and no console messages.
