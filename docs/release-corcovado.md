@@ -14,7 +14,7 @@ The edge Worker retains legacy page compatibility but uses a separate first-part
 
 ## Publication boundary
 
-GitHub Pages publishes commits to main at / with legacy branch deployment. The updated Worker requires a separate deployment. Certificate repair rebuilt the existing published source; it did not publish the local redesign. Removing and restoring the custom domain created CNAME-only commits on remote main. These commits were fetched and reconciled before the static release.
+GitHub Pages publishes commits to main at / with legacy branch deployment. The updated Worker was deployed separately after the static release. Certificate repair rebuilt the existing published source; it did not publish the local redesign. Removing and restoring the custom domain created CNAME-only commits on remote main. These commits were fetched and reconciled before the static release.
 
 ## TLS repair completed November 27, 2026
 
@@ -29,3 +29,9 @@ Future automatic renewal has not yet been observed. Recheck the origin certifica
 The production-like dist/ package preserves public archive content while excluding documentation, backend source, temporary artifacts, and concept iterations. The branch-based Pages configuration also excludes those directories.
 
 The ignored redesign/corcovado directory is the session concept snapshot. Root files are now authoritative.
+
+## Deployment verified
+
+Static release commit 333aca3 passed Site checks and GitHub Pages deployment. The edge Worker was deployed as version 0166329f-ebc0-46c1-bdbf-ece5f459c92b on November 27, 2026 (local time). All six edge tests passed before deployment.
+
+Live checks confirmed the homepage, cloud image, animation script, /work/, and About return 200. The homepage serves the first-party CSP and its Markdown representation; archived pages retain their legacy CSP and return noindex, follow. Both retired assistant endpoints return 410.

@@ -85,7 +85,7 @@ A release needs two coordinated actions:
 
 The existing Worker name and route are retained deliberately. Renaming it would create a second service instead of replacing the active one. The updated Worker has no AI binding or assistant SDK dependencies. Keep the poll Worker and its KV data: archived pages still use them.
 
-Archived Contact, polls, analytics, maps, and media embeds retain their existing integrations. The new homepage makes no calls to them. The existing production TLS configuration was repaired November 27: GitHub’s certificate is approved through February 25, 2027, HTTPS is enforced, all website records are proxied again, and Cloudflare uses Full (strict). See `docs/release-corcovado.md` for verification and renewal follow-up. Pushing the static source publishes the cloud homepage through GitHub Pages. The updated Worker requires the separate deployment step above.
+Archived Contact, polls, analytics, maps, and media embeds retain their existing integrations. The new homepage makes no calls to them. The existing production TLS configuration was repaired November 27: GitHub’s certificate is approved through February 25, 2027, HTTPS is enforced, all website records are proxied again, and Cloudflare uses Full (strict). See `docs/release-corcovado.md` for verification and renewal follow-up. Pushing the static source publishes the cloud homepage through GitHub Pages. The updated Worker was deployed and verified after static release 333aca3; future edge changes still require the separate deployment step above.
 
 ## Verification
 
