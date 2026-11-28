@@ -69,3 +69,9 @@
 @media(max-width:800px){
   .cs-nebulae-hero .project-art{container-type:normal;flex:none;margin:0}
 }
+
+.nebulae-page .neb-preview-device .neb-mini-art.altered{background-image:url(/images/nebulae-altered-states-96.webp)}
+
+.nebulae-page .neb-preview-device .neb-mini-art.rust{background-image:url(/images/nebulae-reeper-riffs-96.webp)}
+
+.nebulae-page .neb-preview-device .neb-mini-art.sage{background-image:url(/images/nebulae-sacred-ritual-96.webp)}
