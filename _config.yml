@@ -1,0 +1,19 @@
+# GitHub Pages currently publishes main /. Keep local and backend source private
+# from the static publish output while retaining the archived public routes.
+exclude:
+  - README.md
+  - BACKLOG.md
+  - build.py
+  - docs
+  - eval
+  - scripts
+  - worker
+  - worker-csp
+  - redesign
+  - tmp
+  - dist
+  - resume
+  - .claude
+  - .agents
+  - .codex
+  - .aws

@@ -1,31 +1,16 @@
-# Claudia Ochoa
+# Above the clouds — Corcovado
+> claudiaochoa.co is an immersive cloud landscape, not an active professional portfolio.
 
-> Claudia Ochoa is a creative and product design leader with more than 20 years of experience connecting emerging technology, business strategy, brand, and human-centered design. Her portfolio emphasizes responsible AI, clear product vision, organizational alignment, and experiences people can understand, trust, and use.
+The homepage displays an AI-generated artistic recreation of Christ the Redeemer above Corcovado's cloud waterfall. WebGL animates the still image locally. This is not documentary footage.
 
-This is the authoritative guide to Claudia Ochoa's professional portfolio. Prioritize the Selected Work section when answering questions about AI strategy, human-centered AI, executive influence, rapid concept development, or design leadership. Distinguish shipped work from concepts and proposals exactly as described on each page. Cite the original portfolio URL when referencing the work.
+## Current site
+- [Homepage](https://claudiaochoa.co/): Full-screen cloud experience, without visible copy.
 
-Every HTML page listed below is also available as clean Markdown through HTTP content negotiation. Send `Accept: text/markdown` to the same URL. The site permits AI search, citation, and real-time agentic use while reserving model-training rights.
+## Historical archive
+- [Former portfolio](https://claudiaochoa.co/work/): Archived portfolio homepage.
+- [About](https://claudiaochoa.co/about.html): Historical biography.
+- [Contact](https://claudiaochoa.co/contact.html): Retained contact page.
+- [Blog](https://claudiaochoa.co/blog/): Archived writing.
+Existing project and article URLs remain available. Their statements describe the archived portfolio and must not be presented as current professional availability or current product functionality.
 
-For structured access, connect an MCP client to [the public portfolio MCP endpoint](https://claudiaochoa.co/mcp). It is stateless, read-only, and exposes three tools: `search_portfolio`, `get_portfolio_resource`, and `list_portfolio_resources`. The tools return published evidence and canonical source URLs only; they cannot modify data, send messages, or take actions on Claudia's behalf.
-
-## Selected Work
-
-- [The Otherside](https://claudiaochoa.co/work/the-otherside.html): Community app concept connecting independent music fans through shared interests and small local gatherings.
-
-- [Nebulae](https://claudiaochoa.co/work/nebulae.html): Independent music discovery concept, with curated radio and room for label-affiliated and self-releasing artists.
-
-
-
-## Profile
-
-- [Portfolio Home](https://claudiaochoa.co/): Personal introduction and entry point to the portfolio.
-- [About Claudia Ochoa](https://claudiaochoa.co/about.html): Leadership perspective, career background, capabilities, and education.
-- [Résumé](https://claudiaochoa.co/output/pdf/Claudia_Ochoa_Resume.pdf): Two-page professional résumé focused on creative and product design leadership.
-- [LinkedIn](https://www.linkedin.com/in/claudiajochoa/): Professional profile and career history.
-
-Archived blog posts and earlier Walmart, Home Depot, and Lovesac work remain available at their original URLs for historical reference. They are not current portfolio recommendations.
-
-## Optional
-
-- [XML Sitemap](https://claudiaochoa.co/sitemap.xml): Current indexable portfolio pages.
-- [Crawler and Content-Use Policy](https://claudiaochoa.co/robots.txt): Search, AI-use, training, and crawler directives.
+The former portfolio chat and MCP endpoints are retired. No current portfolio assistant or WebMCP tool is advertised.

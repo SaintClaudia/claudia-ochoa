@@ -1,0 +1,11 @@
+Current deployed asset: assets/clouds.png (revision 3, tree-free).
+The earlier revisions are retained in drafts/ and excluded from deployment.
+
+Asset: assets/corcovado-clouds-v2.png
+Method: Built-in Imagegen, using the user's screenshot as a visual reference.
+AI-generated artistic recreation, not documentary footage.
+Prompt: Create a realistic photographic artistic reconstruction of the Corcovado cloud waterfall, using the landscape photographs INSIDE the supplied screenshot as visual reference only. Output one uninterrupted wide 16:9 landscape photograph for an edge-to-edge website. No browser interface, no collage, no text, no logos. Closely match the RIGHT HAND photograph's natural scene: a distant small dark gray Christ the Redeemer with accurately outstretched arms, at approximately 58% across and 32% down the frame, standing just above an immense dense WHITE cloud bank. Almost the entire mountain, pedestal, and forest are concealed by opaque clouds. The clouds form a smooth thick crest beneath the statue and pour steeply downward across the foreground like an enormous soft waterfall, with realistic fine wind-streaked mist and soft blue-gray shadows. Cloud fills the bottom 70% of the frame, pale blue lightly hazy daytime sky above. Gentle natural daylight, restrained contrast, ordinary realistic telephoto photography, no dramatic sunset, no exposed rocky mountain face, no fantasy architecture, no oversized statue, no exaggerated sculptural cloud towers. Only a tiny hint of dark green foliage at the extreme bottom edge is acceptable. Recreate the actual meteorological appearance shown in the reference rather than a fantasy mountain scene. Clean high-resolution photographic detail with atmospheric softness.
+
+
+Revision 3: assets/corcovado-clouds-v3.png. Built-in Imagegen edit of v2.
+Prompt: Remove all trees and foliage in the bottom-left corner and bottom edge; fill with matching blue-gray clouds. Preserve statue, sky, composition, lighting, and all other clouds. Do not crop or add text.

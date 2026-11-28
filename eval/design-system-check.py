@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free guardrails for the active portfolio's shared design and assets."""
+"""Dependency-free guardrails for the archived portfolio's shared design and assets."""
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -7,7 +7,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ('index.html', 'about.html', 'contact.html', '404.html',
+PAGES = ('work/index.html', 'about.html', 'contact.html', '404.html',
          'work/nebulae.html', 'work/the-otherside.html')
 errors = []
 stylesheets = set()
@@ -63,7 +63,7 @@ for name in PAGES:
     text = path.read_text()
     page = Page(path)
     page.feed(text)
-    if name == 'index.html':
+    if name == 'work/index.html':
         if '/* Portfolio design primitives.' not in text:
             errors.append('index.html: missing embedded design foundation')
         # These sources are intentionally inlined by build.py.
@@ -85,7 +85,7 @@ for path in sorted(stylesheets):
             errors.append(f'{path.name}: self-referencing token {name}')
     if path.name != 'portfolio-foundation.css':
         if '@font-face' in text:
-            errors.append(f'{path.name}: declare active portfolio fonts in the foundation')
+            errors.append(f'{path.name}: declare archived portfolio fonts in the foundation')
         if re.search(r'font-family\s*:\s*(Inter|AskReadOutfit)\b', text):
             errors.append(f'{path.name}: use a shared font-family token')
 

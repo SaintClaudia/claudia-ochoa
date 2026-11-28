@@ -1,12 +1,9 @@
-name: Code quality
-
+name: Site checks
 on:
   push:
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -15,18 +12,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Verify generated HTML
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify archived shared regions
         run: python3 build.py --check
-      - name: Check design system and active-page assets
+      - name: Check archive design and assets
         run: python3 eval/design-system-check.py
-      - name: Check Python syntax
-        run: python3 -m py_compile build.py
       - name: Check JavaScript syntax
         run: |
           for file in js/*.js worker/src/*.js worker-csp/src/*.js; do
             node --check "$file"
           done
-      - name: Check menu keyboard behavior
+      - name: Check archive navigation
         run: node --test eval/portfolio-nav.test.cjs
+      - name: Check current edge behavior
+        run: node --test worker-csp/test/*.test.mjs
+      - name: Package public site and archive
+        run: python3 scripts/package-site.py
       - name: Check whitespace
         run: git diff --check

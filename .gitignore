@@ -6,3 +6,7 @@ worker-csp/.wrangler
 
 # Local redesign review files; production pages and assets live at their canonical paths.
 redesign/
+
+# Generated deployment output and Python caches.
+dist/
+__pycache__/
