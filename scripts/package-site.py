@@ -35,7 +35,7 @@ def main():
         target = DIST / source.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
-    print(f"Packaged {len(sources)} files: cloud homepage and retained archives. Documentation, drafts, tools, and workers excluded.")
+    print(f"Packaged {len(sources)} files: portfolio homepage and case studies. Documentation, drafts, tools, and workers excluded.")
 
 if __name__ == "__main__":
     main()

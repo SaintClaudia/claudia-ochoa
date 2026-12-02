@@ -1,3 +1,6 @@
+import { handlePortfolioChat } from "./portfolio-chat.js";
+import { portfolioMcpHandler } from "./portfolio-mcp.js";
+
 function randomNonce() {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
@@ -295,37 +298,18 @@ export default {
     // Under `wrangler dev` there's no zone route to fall through to, so
     // proxy explicitly to the live site for local testing only.
     const url = new URL(request.url);
-    if (url.pathname === "/api/portfolio-chat" || url.pathname.startsWith("/api/portfolio-chat/") ||
-        url.pathname === "/mcp" || url.pathname.startsWith("/mcp/")) {
-      return new Response(request.method === "HEAD" ? null : JSON.stringify({ error: "gone", message: "The portfolio assistant is retired." }), {
-        status: 410,
-        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
-      });
+    if (url.pathname === "/api/portfolio-chat") {
+      return handlePortfolioChat(request, env);
     }
-    const homepage = url.pathname === "/" || url.pathname === "/index.html";
+    if (url.pathname === "/mcp") {
+      return portfolioMcpHandler(request, env, ctx);
+    }
     const isLocalDev = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     const upstreamRequest = isLocalDev
       ? new Request("https://claudiaochoa.co" + url.pathname + url.search, request)
       : request;
 
     const response = await fetch(upstreamRequest);
-
-    if (homepage && response.ok) {
-      const headers = new Headers(response.headers);
-      headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'none'; require-trusted-types-for 'script'");
-      headers.set("Permissions-Policy", PERMISSIONS_POLICY);
-      headers.set("Cross-Origin-Opener-Policy", "same-origin");
-      headers.set("Content-Signal", CONTENT_SIGNAL);
-      headers.delete("Link");
-      if (markdownRequested(request.headers.get("Accept"))) {
-        headers.set("Content-Type", "text/markdown; charset=utf-8");
-        for (const name of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified"]) headers.delete(name);
-        addVary(headers, "Accept");
-        return new Response(request.method === "HEAD" ? null : "# Above the clouds — Corcovado\n\nAn AI-generated artistic recreation of Corcovado's cloud waterfall, animated locally with WebGL. This is not documentary footage. Historical portfolio pages remain at /work/, /about.html, /contact.html, and /blog/.\n", { status: 200, headers });
-      }
-      addVary(headers, "Accept");
-      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
-    }
 
     const contentType = response.headers.get("Content-Type") || "";
     if (!contentType.includes("text/html")) {
@@ -337,7 +321,6 @@ export default {
       const markdown = htmlToMarkdown(html, request.url);
       const headers = new Headers(response.headers);
       headers.set("Content-Type", "text/markdown; charset=utf-8");
-      headers.set("X-Robots-Tag", "noindex, follow");
       headers.set("Content-Signal", CONTENT_SIGNAL);
       headers.set("X-Markdown-Tokens", String(Math.ceil(markdown.length / 4)));
       headers.set("X-Original-Tokens", String(Math.ceil(html.length / 4)));
@@ -367,7 +350,6 @@ export default {
 
     const rewritten = rewriter.transform(response);
     const newResponse = new Response(rewritten.body, rewritten);
-    newResponse.headers.set("X-Robots-Tag", "noindex, follow");
     newResponse.headers.set("Content-Security-Policy", buildCSP(nonce));
     newResponse.headers.set("Permissions-Policy", PERMISSIONS_POLICY);
     newResponse.headers.set("Content-Signal", CONTENT_SIGNAL);

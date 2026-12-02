@@ -1,4 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://claudiaochoa.co/</loc><lastmod>2026-11-27</lastmod></url>
+
+  <url>
+    <loc>https://claudiaochoa.co/</loc>
+    <lastmod>2026-11-12</lastmod>
+    <priority>1.0</priority>
+  </url>
+
+  <url>
+    <loc>https://claudiaochoa.co/about.html</loc>
+    <lastmod>2026-11-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Work case studies -->
+
+
+  <url><loc>https://claudiaochoa.co/contact.html</loc><lastmod>2026-11-12</lastmod><priority>0.8</priority></url>
+<url><loc>https://claudiaochoa.co/work/nebulae.html</loc><lastmod>2026-11-13</lastmod></url>
+<url><loc>https://claudiaochoa.co/work/the-otherside.html</loc><lastmod>2026-11-13</lastmod></url>
 </urlset>

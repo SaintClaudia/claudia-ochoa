@@ -15,17 +15,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify archived shared regions
+      - name: Verify shared regions
         run: python3 build.py --check
-      - name: Check archive design and assets
+      - name: Check portfolio design and assets
         run: python3 eval/design-system-check.py
       - name: Check JavaScript syntax
         run: |
           for file in js/*.js worker/src/*.js worker-csp/src/*.js; do
             node --check "$file"
           done
-      - name: Check archive navigation
+      - name: Check portfolio navigation
         run: node --test eval/portfolio-nav.test.cjs
+      - name: Install edge dependencies
+        run: npm ci --prefix worker-csp
       - name: Check current edge behavior
         run: node --test worker-csp/test/*.test.mjs
       - name: Package public site and archive

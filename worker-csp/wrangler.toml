@@ -5,4 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 preview_urls = false
 
+[ai]
+binding = "AI"
+
 routes = [{ pattern = "claudiaochoa.co/*", zone_name = "claudiaochoa.co" }]
