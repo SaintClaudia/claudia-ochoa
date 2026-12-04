@@ -723,6 +723,7 @@
     }
     updateChatOptions(); closeChatMenu();
   }));
+  const conversationArtwork = document.getElementById('conversation-empty-artwork');
   function drawConversations() {
     openRowOptions?.close();
     conversationList.replaceChildren();
@@ -781,46 +782,6 @@
     empty.hidden = conversationList.childElementCount > 0;
     const onlyArchived = conversationFilter === 'all' && members.every(member => chatSettings[member.id]?.archived);
     const state = term ? 'search' : onlyArchived ? 'all-archived' : conversationFilter;
-    const artwork = {
-      all: `
-        <mask id="inbox-eye-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="128">
-          <rect width="140" height="128" fill="#fff" stroke="none"/>
-          <path d="M41 74Q70 49 99 74Q70 99 41 74Z" fill="#000" stroke="none"/>
-        </mask>
-        <circle cx="70" cy="74" r="40" fill="#171717" stroke="none" mask="url(#inbox-eye-cutout)"/>
-        <circle cx="70" cy="74" r="8.4" fill="#171717" stroke="none"/>
-        <path d="M19 45q-16 29 0 58m102-58q16 29 0 58" stroke="#171717" stroke-width="2.2"/>
-        <path d="M70 14v13m-6.5-6.5h13" stroke="#171717" stroke-width="2" stroke-linecap="butt"/>
-      `,
-      requests: `
-        <mask id="requests-eye-cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="128">
-          <rect width="140" height="128" fill="#fff" stroke="none"/>
-          <path fill="#000" stroke="none" d="M34 65q16-15 32 0-16 15-32 0Z"/>
-          <circle cx="92" cy="80" r="5" fill="#000" stroke="none"/>
-        </mask>
-        <g fill="#171717" stroke="none" mask="url(#requests-eye-cutouts)">
-          <path d="M70 37.4a40 40 0 1 0 0 69.2 40 40 0 0 1 0-69.2Z"/>
-          <path d="M70 37.4a40 40 0 0 1 20 34.6c-1.2-14.2-8.7-26.5-20-34.6ZM70 106.6c10.6-8.2 17.1-17.4 19.3-29.4A40 40 0 0 1 70 106.6Z"/>
-          <path d="M76 80q16-15 32 0-16 15-32 0Z"/>
-        </g>
-        <circle cx="50" cy="65" r="5" fill="#171717" stroke="none"/>
-        <path d="M70 37.4a40 40 0 1 1 0 69.2" stroke="#171717" stroke-width="3" stroke-linecap="butt"/>
-        <path d="M70 9v14m-7-7h14" stroke="#171717" stroke-width="2" stroke-linecap="butt"/>
-      `,
-      archived: `
-        <g transform="translate(16 14) scale(.36) translate(-219 -91)" fill="#171717" stroke="none">
-          <mask id="archived-eye-cutout" maskUnits="userSpaceOnUse" x="219" y="91" width="300" height="279">
-            <rect x="219" y="91" width="300" height="279" fill="#fff"/>
-            <path d="M244 270Q303 212 361 270Q302 328 244 270Z" fill="#000"/>
-          </mask>
-          <path d="M322 91C262 107 219 163 219 227A142 142 0 0 0 497 267A126 126 0 0 1 322 91Z" mask="url(#archived-eye-cutout)"/>
-          <circle cx="302" cy="270" r="18.5"/>
-          <path d="m436 125 13 35 35 14-35 13-13 35-13-35-35-13 35-14Z"/>
-          <circle cx="510" cy="272" r="8"/>
-        </g>
-      `,
-      search: '<circle cx="70" cy="64" r="48" fill="#eee" stroke="none"/><circle cx="62" cy="57" r="23" fill="#fafafa"/><path d="m80 76 22 22M52 57h20"/>'
-    };
     const copy = {
       requests: ['Hello, stranger.', 'You never know who might cross\nyour path. Messages from someone\nnew will appear here.', 'Back to conversations'],
       archived: ['Until next time.', 'Some conversations can wait.\nThe ones you tuck away will be here whenever you need them.', 'Back to conversations'],
@@ -829,7 +790,9 @@
     };
     const [title, description, action] = copy[state] || copy.all;
     empty.dataset.state = state;
-    empty.querySelector('.conversation-zero-art').innerHTML = '<svg viewBox="0 0 140 128" fill="none" stroke="#777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (artwork[state] || artwork.all) + '</svg>';
+    const artwork = conversationArtwork.content;
+    const illustration = artwork.querySelector(`[data-artwork="${state}"]`) || artwork.firstElementChild;
+    empty.querySelector('.conversation-zero-art').replaceChildren(illustration.cloneNode(true));
     empty.querySelector('h2').textContent = title;
     empty.querySelector('p').textContent = description;
     empty.querySelector('button').textContent = action;
