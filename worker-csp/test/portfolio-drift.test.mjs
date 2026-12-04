@@ -7,7 +7,7 @@ import { PORTFOLIO_RESOURCES } from "../src/portfolio-knowledge.js";
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const llmsGuide = readFileSync(new URL("../../llms.txt", import.meta.url), "utf8");
 const sitemap = readFileSync(new URL("../../sitemap.xml", import.meta.url), "utf8");
-const homepage = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+const portfolio = readFileSync(new URL("../../work/index.html", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../src/index.js", import.meta.url), "utf8");
 
 test("curated agent resources remain unique, public, and locally resolvable", () => {
@@ -46,7 +46,7 @@ test("agentic score copy uses the current two-applicable-check result", () => {
   assert.doesNotMatch(`${research}\n${readiness}`, /redesign 3 of 3/i);
 });
 
-test("homepage WebMCP pilot remains progressive and same-origin", () => {
-  assert.match(homepage, /<script type="module" src="js\/portfolio-webmcp\.js\?v=1"><\/script>/);
+test("portfolio WebMCP pilot remains progressive and same-origin", () => {
+  assert.match(portfolio, /<script type="module" src="\/js\/portfolio-webmcp\.js\?v=1"><\/script>/);
   assert.doesNotMatch(worker, /tools=\(/);
 });
