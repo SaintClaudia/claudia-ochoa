@@ -81,15 +81,13 @@ def version_stylesheets(content):
         return f'href="{asset}?v={version}"'
     return re.sub(r'href="(/css/[^"?]+\.css)(?:\?v=[^"&]*)?"', replace, content)
 
-# Inline the homepage styles in their existing cascade order. Shared source files
-# remain authoritative; other pages continue to use cacheable stylesheets.
+# Keep the portfolio's inline styles in cascade order at /work/.
 embedded_assets = [
     (("css/portfolio-foundation.css", "css/portfolio-story.css", "css/ask-read-pills.css", "css/ask-read-composer.css",
       "css/portfolio-footer.css", "css/portfolio-nav.css", "css/birdies-screens.css",
       "css/liquid-intro.css"),
      "<!-- HOME-STYLES:START -->", "<!-- HOME-STYLES:END -->", "<style>\n", "\n</style>"),
 ]
-
 
 
 def marker_region(content, start, end, path):

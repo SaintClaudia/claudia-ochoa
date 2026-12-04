@@ -8,7 +8,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ('index.html', 'about.html', 'contact.html', '404.html',
-         'work/nebulae.html', 'work/the-otherside.html')
+         'work/index.html', 'work/nebulae.html', 'work/the-otherside.html')
 errors = []
 stylesheets = set()
 image_count = 0
@@ -63,9 +63,9 @@ for name in PAGES:
     text = path.read_text()
     page = Page(path)
     page.feed(text)
-    if name == 'index.html':
+    if name == 'work/index.html':
         if '/* Portfolio design primitives.' not in text:
-            errors.append('index.html: missing embedded design foundation')
+            errors.append(f'{name}: missing embedded design foundation')
         # These sources are intentionally inlined by build.py.
         stylesheets.update(ROOT / 'css' / f'{s}.css' for s in (
             'portfolio-foundation', 'portfolio-story', 'ask-read-pills',
