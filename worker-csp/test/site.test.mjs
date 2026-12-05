@@ -17,6 +17,7 @@ test('restored portfolio pages use nonce processing and permit indexing', async 
       assert.equal(response.headers.get('X-Robots-Tag'), null);
       assert.match(response.headers.get('Content-Security-Policy'), /nonce-/);
       assert.match(response.headers.get('Content-Security-Policy'), /api.web3forms.com/);
+      assert.equal(response.headers.get('Permissions-Policy'), 'geolocation=(), microphone=(), camera=(), payment=(), usb=()');
       assert.match(await response.text(), /Portfolio page/);
     }
   } finally { globalThis.fetch = originalFetch; globalThis.HTMLRewriter = originalRewriter; }
