@@ -445,14 +445,8 @@
     catch (error) { if (error.name !== 'AbortError') await copyProfile(); }
   });
   async function sendThroughContactForm(payload) {
-    const page = await fetch('/contact.html');
-    if (!page.ok) throw new Error('Contact page unavailable');
-    const contactPage = new DOMParser().parseFromString(await page.text(), 'text/html');
-    const existingForm = contactPage.querySelector('form.contact-form');
-    const accessKey = existingForm?.querySelector('input[name="access_key"]')?.value;
-    if (!accessKey) throw new Error('Contact form unavailable');
-    payload.set('access_key', accessKey);
-    const response = await fetch(existingForm.action, {
+    payload.set('access_key', contactForm.elements.namedItem('access_key').value);
+    const response = await fetch(contactForm.action, {
       method: 'POST',
       headers: { Accept: 'application/json' },
       body: payload
