@@ -20,6 +20,9 @@
   ]);
   const profilePage = document.getElementById('profile');
   const peoplePage = document.getElementById('people');
+  const myProfile = document.getElementById('my-profile');
+  const createCollection = document.getElementById('create-bookmark-collection');
+  const skipLink = document.querySelector('.skip-link');
   const tabs = [...document.querySelectorAll('[data-filter]')];
   const sections = [...document.querySelectorAll('[data-section]')];
   const query = document.getElementById('profile-query');
@@ -33,43 +36,62 @@
   const postToolbar = document.querySelector('.post-toolbar');
   const postEmpty = document.querySelector('.post-empty');
   const posts = [...document.querySelectorAll('.post')].sort((a, b) => b.dataset.published.localeCompare(a.dataset.published));
+  const collectionTiles = new Map([...document.querySelectorAll('#collections .collection-item')].map(tile => [
+    tile.querySelector('.collection-rollover strong').id, tile,
+  ]));
   const feed = document.getElementById('posts');
   posts.forEach(post => feed.append(post));
-  let masonryFrame;
-  let previousColumnCount;
-  function layoutPosts() {
-    cancelAnimationFrame(masonryFrame);
-    masonryFrame = requestAnimationFrame(() => {
-      if (feed.hidden || !feed.getClientRects().length) return;
-      const visiblePosts = [...feed.querySelectorAll('.post:not([hidden])')];
-      const styles = getComputedStyle(feed);
-      const columnCount = Number(styles.getPropertyValue('--post-columns'));
-      const gap = parseFloat(styles.columnGap);
-      // Clear coordinates before measuring across a breakpoint so old columns cannot become implicit tracks.
-      if (columnCount !== previousColumnCount) {
-        for (const post of posts) {
-          post.style.removeProperty('grid-column');
-          post.style.removeProperty('grid-row');
+  const { layout: layoutPosts, observe: observePosts } = setupMasonry(feed);
+  observePosts(posts);
+  const account = setupAccount();
+  const bookmarks = setupBookmarks();
+  function setupMasonry(grid) {
+    let frame;
+    let previousColumnCount;
+    let items = [];
+    const observer = new ResizeObserver(layout);
+    window.addEventListener('resize', layout);
+
+    function layout() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!grid.getClientRects().length) return;
+        const visible = [...grid.children].filter(item => !item.hidden && item.matches('.post, .bookmark-card'));
+        const styles = getComputedStyle(grid);
+        const columnCount = Number(styles.getPropertyValue('--post-columns'));
+        const gap = parseFloat(styles.columnGap);
+        // Old column coordinates can create implicit tracks after crossing a breakpoint.
+        if (columnCount !== previousColumnCount) {
+          for (const item of items) {
+            item.style.removeProperty('grid-column');
+            item.style.removeProperty('grid-row');
+          }
+          previousColumnCount = columnCount;
         }
-        previousColumnCount = columnCount;
-      }
-      feed.classList.toggle('masonry-ready', visiblePosts.length > 0);
-      const heights = visiblePosts.map(post => Math.ceil(post.getBoundingClientRect().height));
-      const columnEnds = Array(columnCount).fill(0);
-      const placedColumns = new Map();
-      visiblePosts.forEach((post, index) => {
-        const anchorColumn = placedColumns.get(post.dataset.stackAfter);
-        const column = anchorColumn ?? columnEnds.indexOf(Math.min(...columnEnds));
-        post.style.gridColumn = String(column + 1);
-        post.style.gridRow = `${columnEnds[column] + 1} / span ${heights[index]}`;
-        columnEnds[column] += heights[index] + Math.round(gap);
-        placedColumns.set(post.id, column);
+        grid.classList.toggle('masonry-ready', visible.length > 0);
+        const heights = visible.map(item => Math.ceil(item.getBoundingClientRect().height));
+        const columnEnds = Array(columnCount).fill(0);
+        const placedColumns = new Map();
+        visible.forEach((item, index) => {
+          const anchorColumn = placedColumns.get(item.dataset.stackAfter);
+          const column = anchorColumn ?? columnEnds.indexOf(Math.min(...columnEnds));
+          item.style.gridColumn = String(column + 1);
+          item.style.gridRow = `${columnEnds[column] + 1} / span ${heights[index]}`;
+          columnEnds[column] += heights[index] + Math.round(gap);
+          placedColumns.set(item.id, column);
+        });
       });
-    });
+    }
+
+    function observe(cards) {
+      observer.disconnect();
+      items = cards;
+      for (const card of items) observer.observe(card.querySelector('.post-inner') || card);
+      layout();
+    }
+
+    return { layout, observe };
   }
-  const postObserver = new ResizeObserver(layoutPosts);
-  posts.forEach(post => postObserver.observe(post.querySelector('.post-inner')));
-  window.addEventListener('resize', layoutPosts);
   let postType = 'all';
   let collectionType = 'all';
   let spaceType = 'all';
@@ -146,11 +168,16 @@
       return;
     }
     const hash = location.hash.slice(1);
-    const requested = hash === 'media' ? 'spaces' : hash || 'posts';
+    const requested = collectionTiles.has(hash) ? 'collections' : hash === 'media' ? 'spaces' : hash || 'posts';
     const showPeople = requested === 'people';
+    const showMyPosts = requested === 'my-profile' || requested === 'my-profile/posts';
+    const showMyBookmarks = requested === 'my-profile/bookmarks';
+    const showMyProfile = showMyPosts || showMyBookmarks;
     const selected = requested === 'messages' || requested.startsWith('messages/') ? 'messages' : tabs.some(tab => tab.dataset.filter === requested) ? requested : 'posts';
-    profilePage.hidden = showPeople || selected === 'messages';
+    profilePage.hidden = showPeople || showMyProfile || selected === 'messages';
     peoplePage.hidden = !showPeople;
+    myProfile.hidden = !showMyProfile;
+    skipLink.href = showMyProfile ? location.hash : '#profile-main';
     document.getElementById('messages').hidden = selected !== 'messages';
     const term = selected === 'messages' ? '' : query.value.trim().toLowerCase();
     for (const tab of tabs) {
@@ -160,14 +187,24 @@
     postToolbar.hidden = selected !== 'posts';
     collectionsToolbar.hidden = selected !== 'collections';
     spacesToolbar.hidden = selected !== 'spaces';
-    document.querySelectorAll('.rail nav a').forEach(link => {
-      const activeRoute = selected === 'messages' ? '#messages' : '#profile';
-      const active = !showPeople && link.getAttribute('href') === activeRoute;
+    const activeRoute = showMyProfile ? '#my-profile' : selected === 'messages' ? '#messages' : '#profile';
+    document.querySelectorAll('.rail nav a, .rail-avatar').forEach(link => {
+      const active = link.hash === activeRoute;
       link.classList.toggle('is-active', active);
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    if (showPeople || selected === 'messages') return;
+    if (showMyProfile) {
+      document.getElementById('my-posts').hidden = !showMyPosts;
+      document.getElementById('my-bookmarks').hidden = showMyPosts;
+      createCollection.hidden = !showMyBookmarks;
+      for (const link of myProfile.querySelectorAll('.profile-tabs a')) {
+        if (link.getAttribute('aria-controls') === (showMyPosts ? 'my-posts' : 'my-bookmarks')) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      if (!showMyPosts) bookmarks.render();
+    }
+    if (profilePage.hidden) return;
     layoutPosts();
     postFilters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.postFilter === postType)));
     collectionFilters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.collectionFilter === collectionType)));
@@ -177,7 +214,8 @@
       const cards = [...section.querySelectorAll('.post, .collection-item, .space-item')];
       let visible = 0;
       for (const card of cards) {
-        const text = [card.textContent, card.querySelector('img')?.alt, card.dataset.collectionCategory, card.dataset.spaceCategory].join(' ');
+        const title = card.querySelector('.collection-rollover')?.textContent ?? card.textContent;
+        const text = [title, card.querySelector('img')?.alt, card.dataset.collectionCategory, card.dataset.spaceCategory].join(' ');
         const wrongType = selected === 'posts' && card.matches('.post') && postType !== 'all' && card.dataset.postType !== postType;
         const wrongCollection = selected === 'collections' && card.matches('.collection-item') && collectionType !== 'all' && card.dataset.collectionCategory !== collectionType;
         const wrongSpace = selected === 'spaces' && card.matches('.space-item') && spaceType !== 'all' && card.dataset.spaceCategory !== spaceType;
@@ -206,10 +244,34 @@
     document.getElementById('search-status').textContent = term ? `${matches} results for “${query.value.trim()}”` : '';
   }
   window.addEventListener('hashchange', () => {
+    bookmarks.clearToast();
+    const post = posts.find(item => `#${item.id}` === location.hash);
+    const tile = collectionTiles.get(location.hash.slice(1));
+    if (post || tile) query.value = '';
+    if (post) postType = 'all';
+    if (tile) {
+      collectionType = 'all';
+      collectionsToolbar.querySelector('[data-card-view="grid"]').click();
+    }
     render();
+    if (post || tile) focusLinkedItem(post || tile);
     if (location.hash === '#people') peoplePage.focus();
+    if (!myProfile.hidden) myProfile.focus();
     if (location.hash === '#profile') profilePage.scrollIntoView({ behavior: 'instant' });
   });
+  skipLink.addEventListener('click', event => {
+    if (myProfile.hidden) return;
+    event.preventDefault();
+    myProfile.focus();
+  });
+  function focusLinkedItem(item) {
+    requestAnimationFrame(() => {
+      if (!item.getClientRects().length) return;
+      if (!item.hasAttribute('tabindex')) item.tabIndex = -1;
+      item.focus({ preventScroll: true });
+      item.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+  }
   query.addEventListener('input', render);
   const searchToggle = document.querySelector('.profile-search-toggle');
   [searchToggle, query].forEach(control => {
@@ -244,7 +306,589 @@
     }
   });
   render();
-  document.querySelectorAll('.post').forEach(post => {
+  const linkedItem = collectionTiles.get(location.hash.slice(1)) || posts.find(post => `#${post.id}` === location.hash);
+  if (linkedItem) focusLinkedItem(linkedItem);
+
+  function setupAccount() {
+    const key = 'otherside-account-profile';
+    const edit = document.getElementById('edit-account-profile');
+    const settings = document.getElementById('account-settings');
+    const fields = edit.querySelector('form').elements;
+    const order = settings.querySelector('select');
+    const error = edit.querySelector('.account-error');
+    const status = document.getElementById('account-status');
+    const shareButton = document.getElementById('share-account-profile');
+    const shareFeedback = myProfile.querySelector('.account-share-feedback');
+    const website = document.getElementById('my-profile-website');
+    const bio = document.getElementById('my-profile-bio');
+    const avatar = myProfile.querySelector('.avatar');
+    const railAvatar = document.querySelector('.rail-avatar img');
+    const defaultPhoto = avatar.getAttribute('src');
+    const defaultBio = bio.textContent;
+    let profile = { displayName: 'The Otherside', handle: 'theotherside', bio: defaultBio, website: '', photo: '', bookmarkOrder: 'newest' };
+    let inMemoryOnly = false;
+    let shareTimer;
+
+    function readProfile() {
+      try {
+        profile = { ...profile, ...JSON.parse(localStorage.getItem(key)) };
+        if (profile.displayName === 'Otherside Member') profile.displayName = 'The Otherside';
+        if (profile.handle === 'member') profile.handle = 'theotherside';
+        if (profile.bio === '') profile.bio = defaultBio;
+      } catch {}
+    }
+
+    function saveProfile(changes) {
+      if (!inMemoryOnly) readProfile();
+      profile = { ...profile, ...changes };
+      try {
+        localStorage.setItem(key, JSON.stringify(profile));
+        inMemoryOnly = false;
+        return true;
+      } catch {
+        inMemoryOnly = true;
+        return false;
+      }
+    }
+
+    function websiteUrl(value) {
+      try {
+        const url = new URL(value);
+        return ['https:', 'http:'].includes(url.protocol) ? url : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function drawProfile() {
+      document.getElementById('my-profile-name').textContent = profile.displayName;
+      document.getElementById('my-profile-handle').textContent = `@${profile.handle}`;
+      bio.textContent = profile.bio;
+      bio.hidden = !profile.bio;
+      const url = websiteUrl(profile.website);
+      website.hidden = !url;
+      if (url) {
+        website.href = url.href;
+        website.querySelector('span').textContent = url.hostname;
+      } else {
+        website.removeAttribute('href');
+      }
+      avatar.src = railAvatar.src = profile.photo || defaultPhoto;
+    }
+
+    async function makeProfilePhoto(file) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {
+        throw new Error('Choose a JPEG, PNG, or WebP image under 12 MB.');
+      }
+      let image;
+      try {
+        image = await createImageBitmap(file);
+        const size = Math.min(image.width, image.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = Math.min(size, 512);
+        canvas.getContext('2d').drawImage(image, (image.width - size) / 2, (image.height - size) / 2,
+          size, size, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/webp', 0.87);
+      } catch {
+        throw new Error('This photo could not be opened. Choose another image.');
+      } finally {
+        image?.close();
+      }
+    }
+
+    readProfile();
+    drawProfile();
+    shareButton.addEventListener('click', async () => {
+      const url = new URL('/#my-profile', location.origin).href;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'The Otherside', url });
+          return;
+        } catch (failure) {
+          if (failure.name === 'AbortError') return;
+        }
+      }
+      clearTimeout(shareTimer);
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = shareFeedback.textContent = 'Profile link copied';
+      } catch {
+        status.textContent = shareFeedback.textContent = 'Copy the profile link from your address bar.';
+      }
+      shareTimer = setTimeout(() => { shareFeedback.textContent = ''; }, 4000);
+    });
+    for (const button of myProfile.querySelectorAll('[data-account-dialog]')) {
+      const dialog = document.getElementById(button.dataset.accountDialog);
+      button.addEventListener('click', () => {
+        if (dialog === edit) {
+          for (const key of ['displayName', 'handle', 'bio', 'website']) fields[key].value = profile[key];
+          fields.photo.value = '';
+          error.hidden = true;
+        } else {
+          order.value = profile.bookmarkOrder;
+        }
+        dialog.showModal();
+      });
+      dialog.querySelector('[data-account-cancel]').addEventListener('click', () => dialog.close());
+    }
+
+    edit.querySelector('form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const displayName = fields.displayName.value.trim();
+      const handle = fields.handle.value.trim().replace(/^@/, '').toLowerCase();
+      const website = fields.website.value.trim();
+      const changes = { displayName, handle, website, bio: fields.bio.value.trim() };
+      error.hidden = false;
+      if (!displayName || !/^[a-z0-9._]{1,24}$/.test(handle) || (website && !websiteUrl(website))) {
+        error.textContent = 'Enter a display name, a valid handle, and an HTTP or HTTPS website address if you include one.';
+        return;
+      }
+      error.hidden = true;
+      const file = fields.photo.files[0];
+      if (file) {
+        const save = edit.querySelector('[type="submit"]');
+        save.disabled = true;
+        try {
+          changes.photo = await makeProfilePhoto(file);
+        } catch (failure) {
+          error.textContent = failure.message;
+          error.hidden = false;
+          return;
+        } finally {
+          save.disabled = false;
+        }
+        if (!edit.open || fields.photo.files[0] !== file) return;
+      }
+      const saved = saveProfile(changes);
+      drawProfile();
+      edit.close();
+      status.textContent = saved ? 'Profile updated' : 'Profile updated for this visit';
+    });
+
+    settings.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const saved = saveProfile({ bookmarkOrder: order.value });
+      bookmarks.render();
+      settings.close();
+      status.textContent = saved ? 'Settings saved' : 'Settings saved for this visit';
+    });
+
+    return { get bookmarkOrder() { return profile.bookmarkOrder; } };
+  }
+
+  function setupBookmarks() {
+    const key = 'otherside-bookmarks';
+    const title = myProfile.querySelector('a[aria-controls="my-bookmarks"]');
+    const filters = document.getElementById('bookmark-filters');
+    const collectionBar = filters.parentElement;
+    const editCollection = document.getElementById('edit-bookmark-collection');
+    const editor = document.getElementById('collection-editor');
+    const editorTitle = document.getElementById('collection-editor-title');
+    const editorPicker = editor.querySelector('.collection-editor-picker');
+    const editorChoices = editorPicker.querySelector('.post-filters');
+    const renameForm = document.getElementById('rename-collection');
+    const deleteForm = document.getElementById('delete-collection');
+    const renameField = renameForm.elements.namedItem('name');
+    const memberFields = document.getElementById('collection-member-fields');
+    const memberChoices = memberFields.querySelector('.bookmark-choices');
+    const showDelete = renameForm.querySelector('[data-show-delete]');
+    const keepCollection = deleteForm.querySelector('[data-keep-collection]');
+    const grid = myProfile.querySelector('.bookmarks-grid');
+    const masonry = setupMasonry(grid);
+    const empty = document.querySelector('#my-bookmarks .bookmarks-empty');
+    const cardTemplate = document.getElementById('bookmark-card');
+    const toast = document.querySelector('.bookmark-toast');
+    const toastAction = toast.querySelector('.bookmark-toast-action');
+    const toastDismiss = toast.querySelector('.bookmark-toast-dismiss');
+    const status = document.getElementById('bookmark-status');
+    const dialog = document.getElementById('bookmark-dialog');
+    const form = dialog.querySelector('form');
+    const choices = dialog.querySelector('.bookmark-choices');
+    const collectionName = form.elements.namedItem('collection');
+    const byId = new Map(posts.map(post => [post.dataset.post, post]));
+    const bookmarkTemplate = document.getElementById('collection-bookmark');
+    for (const [id, tile] of collectionTiles) {
+      const caption = tile.querySelector('.collection-rollover');
+      const button = bookmarkTemplate.content.firstElementChild.cloneNode(true);
+      button.setAttribute('aria-label', `Save ${caption.querySelector('strong').textContent}`);
+      button.title = 'Save collection item';
+      caption.before(button);
+      byId.set(id, tile);
+    }
+    let state = { saved: [], collections: [] };
+    let selectedCollection = '';
+    let editingCollection;
+    let editorOpener;
+    let returnToCollectionFilters = false;
+    let inMemoryOnly = false;
+    let toastPost;
+    let toastTimer;
+    let dialogPost;
+
+    function readState() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(stored?.saved) && Array.isArray(stored.collections)) {
+          return stored;
+        }
+        const saved = [...byId.keys()].filter(id => localStorage.getItem(`otherside-save-${id}`) === 'true');
+        return { saved, collections: [] };
+      } catch {
+        return state;
+      }
+    }
+
+    function writeState() {
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+        inMemoryOnly = false;
+        return true;
+      } catch {
+        inMemoryOnly = true;
+        return false;
+      }
+    }
+
+    function updateButtons() {
+      for (const [id, item] of byId) {
+        item.querySelector('[data-save]').setAttribute('aria-pressed', String(state.saved.includes(id)));
+      }
+    }
+
+    function bookmarkTitle(item) {
+      const copy = item.querySelector('.collection-rollover strong, .post-copy :is(h2, p)');
+      return copy ? [...copy.childNodes].map(node => node.textContent.trim()).filter(Boolean).join(' ') : 'Saved item';
+    }
+
+    function collectionCheckbox(value, text, checked) {
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = value;
+      checkbox.checked = checked;
+      label.append(checkbox, text);
+      return label;
+    }
+
+    function drawBookmarks() {
+      const collection = state.collections.find(({ name }) => name === selectedCollection);
+      selectedCollection = collection?.name ?? '';
+      const names = ['', ...state.collections.map(({ name }) => name)];
+      if (names.length !== filters.children.length || names.some((name, index) => filters.children[index].value !== name)) {
+        filters.replaceChildren(...names.map(name => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.value = name;
+          button.textContent = name || 'All';
+          return button;
+        }));
+      }
+      for (const button of filters.children) {
+        button.setAttribute('aria-pressed', String(button.value === selectedCollection));
+      }
+      collectionBar.hidden = !state.collections.length;
+      const ids = collection?.posts ?? state.saved;
+      const ordered = account.bookmarkOrder === 'oldest' ? [...state.saved].reverse() : state.saved;
+      const cards = ordered.filter(id => ids.includes(id) && byId.has(id)).map(id => {
+        const item = byId.get(id);
+        const label = bookmarkTitle(item);
+        const card = cardTemplate.content.firstElementChild.cloneNode(true);
+        card.dataset.bookmarkId = id;
+        const link = card.querySelector('.bookmark-link');
+        link.href = `#${item.id || id}`;
+        const originalPreview = item.querySelector('.post-preview');
+        if (originalPreview) {
+          const preview = originalPreview.cloneNode(true);
+          preview.querySelectorAll('button, .bookmark-toast').forEach(control => control.remove());
+          preview.querySelectorAll('a').forEach(nested => nested.replaceWith(...nested.childNodes));
+          preview.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+          for (const video of preview.querySelectorAll('video')) {
+            video.removeAttribute('controls');
+            video.removeAttribute('autoplay');
+            video.removeAttribute('tabindex');
+            video.preload = 'none';
+          }
+          card.classList.add(...item.classList);
+          card.dataset.post = item.dataset.post;
+          card.dataset.postType = item.dataset.postType;
+          card.querySelector('.bookmark-card-actions').classList.add('post-actions');
+          link.replaceChildren(preview);
+        } else {
+          const image = item.querySelector('.collection-art img');
+          const thumbnail = card.querySelector('img');
+          thumbnail.src = image.src;
+          thumbnail.alt = image.alt;
+          card.querySelector('.bookmark-title').textContent = label;
+        }
+        card.querySelector('[data-remove-bookmark]').setAttribute('aria-label', `Remove bookmark for ${label}`);
+        return card;
+      });
+      grid.replaceChildren(...cards);
+      masonry.observe(cards);
+      empty.hidden = cards.length > 0;
+      empty.textContent = collection ? 'No bookmarks in this collection yet.' : 'No bookmarks yet. Save a post to find it here.';
+    }
+
+    function clearToast() {
+      clearTimeout(toastTimer);
+      if (dialog.open) dialog.close();
+      toast.hidden = true;
+      toastPost = undefined;
+    }
+
+    function scheduleToastDismissal() {
+      clearTimeout(toastTimer);
+      const hovered = window.matchMedia('(hover: hover)').matches && toast.matches(':hover');
+      if (toast.hidden || dialog.open || hovered || toast.matches(':focus-within')) return;
+      toastTimer = setTimeout(clearToast, 5000);
+    }
+
+    function toggleBookmark(id, button) {
+      const saving = button.getAttribute('aria-pressed') === 'false';
+      if (!inMemoryOnly) state = readState();
+      if (saving) {
+        if (!state.saved.includes(id)) state.saved.unshift(id);
+      } else {
+        state.saved = state.saved.filter(saved => saved !== id);
+        for (const collection of state.collections) collection.posts = collection.posts.filter(saved => saved !== id);
+      }
+      const persisted = writeState();
+      updateButtons();
+      clearToast();
+      status.textContent = saving ? (persisted ? 'Saved to bookmarks' : 'Bookmarked for this visit') : 'Bookmark removed';
+      if (saving) {
+        toastPost = id;
+        toast.querySelector('.bookmark-toast-message').textContent = status.textContent;
+        toastAction.textContent = 'Add to collection';
+        (button.closest('.post-actions') || button).after(toast);
+        toast.hidden = false;
+        scheduleToastDismissal();
+      }
+    }
+
+    function openCollections(id) {
+      if (!state.saved.includes(id)) return;
+      dialogPost = id;
+      form.reset();
+      dialog.querySelector('h2').textContent = toastAction.textContent;
+      dialog.querySelector('#bookmark-dialog-post').textContent = bookmarkTitle(byId.get(id));
+      choices.replaceChildren(...state.collections.map(({ name, posts: members }) =>
+        collectionCheckbox(name, name, members.includes(id))));
+      choices.parentElement.hidden = !choices.childElementCount;
+      dialog.showModal();
+      scheduleToastDismissal();
+    }
+
+    state = readState();
+    updateButtons();
+    for (const [id, item] of byId) {
+      const button = item.querySelector('[data-save]');
+      button.addEventListener('click', () => toggleBookmark(id, button));
+    }
+    filters.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || button.value === selectedCollection) return;
+      selectedCollection = button.value;
+      drawBookmarks();
+    });
+    function showCollectionEditor(name) {
+      editingCollection = name;
+      renameField.value = name;
+      renameField.setCustomValidity('');
+      editorTitle.textContent = name ? 'Edit collection' : 'Create collection';
+      editorPicker.hidden = true;
+      renameForm.hidden = false;
+      deleteForm.hidden = true;
+      showDelete.hidden = !name;
+      const members = new Set(state.collections.find(collection => collection.name === name)?.posts);
+      memberChoices.classList.toggle('collection-pills', !name);
+      memberChoices.replaceChildren(...state.saved.filter(id => byId.has(id)).map(id => {
+        const item = byId.get(id);
+        const choice = collectionCheckbox(id, bookmarkTitle(item), members.has(id));
+        if (name) return choice;
+        choice.classList.add('collection-item');
+        choice.append(choice.querySelector('input'));
+        const image = item.querySelector('.post-preview img, .collection-art img');
+        if (image) {
+          const art = document.createElement('span');
+          art.className = 'collection-art';
+          const thumbnail = new Image(40, 40);
+          thumbnail.alt = '';
+          thumbnail.loading = 'lazy';
+          thumbnail.decoding = 'async';
+          if (image.srcset) {
+            thumbnail.sizes = '40px';
+            thumbnail.srcset = image.srcset;
+          }
+          thumbnail.src = image.src;
+          art.append(thumbnail);
+          choice.prepend(art);
+        }
+        return choice;
+      }));
+      memberFields.hidden = !memberChoices.childElementCount;
+    }
+    createCollection.addEventListener('click', () => {
+      editorOpener = createCollection;
+      returnToCollectionFilters = false;
+      showCollectionEditor('');
+      editor.showModal();
+      renameField.focus();
+    });
+    editCollection.addEventListener('click', () => {
+      editorOpener = editCollection;
+      returnToCollectionFilters = false;
+      const name = selectedCollection || (state.collections.length === 1 ? state.collections[0].name : '');
+      if (name) {
+        showCollectionEditor(name);
+      } else {
+        editorTitle.textContent = 'Choose a collection';
+        editorChoices.replaceChildren(...state.collections.map(({ name }) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.value = name;
+          button.textContent = name;
+          return button;
+        }));
+        editorPicker.hidden = false;
+        renameForm.hidden = true;
+        deleteForm.hidden = true;
+      }
+      editor.showModal();
+      (name ? renameField : editorChoices.firstElementChild)?.focus();
+    });
+    editorChoices.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      showCollectionEditor(button.value);
+      renameField.focus();
+    });
+    renameField.addEventListener('input', () => renameField.setCustomValidity(''));
+    for (const cancel of editor.querySelectorAll('[data-cancel-edit]')) {
+      cancel.addEventListener('click', () => editor.close());
+    }
+    showDelete.addEventListener('click', () => {
+      editorTitle.textContent = 'Delete collection?';
+      deleteForm.querySelector('p').textContent = `“${editingCollection}” will be removed. Its posts will stay in Favorites.`;
+      renameForm.hidden = true;
+      deleteForm.hidden = false;
+      keepCollection.focus();
+    });
+    keepCollection.addEventListener('click', () => {
+      editorTitle.textContent = 'Edit collection';
+      deleteForm.hidden = true;
+      renameForm.hidden = false;
+      showDelete.focus();
+    });
+    editor.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!inMemoryOnly) state = readState();
+      const collection = state.collections.find(({ name }) => name === editingCollection);
+      if (editingCollection && !collection) {
+        status.textContent = 'This collection is no longer available.';
+        drawBookmarks();
+        editor.close();
+        return;
+      }
+      const removing = event.target === deleteForm;
+      const action = removing ? 'deleted' : collection ? 'updated' : 'created';
+      if (removing) {
+        state.collections = state.collections.filter(item => item !== collection);
+        selectedCollection = '';
+        returnToCollectionFilters = true;
+      } else {
+        const name = renameField.value.trim();
+        const duplicate = state.collections.some(item => item !== collection && item.name.toLowerCase() === name.toLowerCase());
+        if (!name || duplicate) {
+          renameField.setCustomValidity(duplicate ? 'A collection already uses that name.' : 'Enter a collection name.');
+          renameField.reportValidity();
+          return;
+        }
+        const visibleIds = new Set([...memberChoices.querySelectorAll('input')].map(input => input.value));
+        const checked = new Set([...memberChoices.querySelectorAll(':checked')].map(input => input.value));
+        const members = (collection?.posts ?? []).filter(id => !visibleIds.has(id));
+        members.push(...state.saved.filter(id => checked.has(id)));
+        if (collection) {
+          collection.name = name;
+          collection.posts = members;
+        } else {
+          state.collections.push({ name, posts: members });
+        }
+        selectedCollection = name;
+      }
+      const saved = writeState();
+      status.textContent = `Collection ${action}${saved ? '' : ' for this visit'}.`;
+      drawBookmarks();
+      editor.close();
+    });
+    editor.addEventListener('close', () => {
+      if (location.hash !== '#my-profile/bookmarks') return;
+      const next = returnToCollectionFilters && !collectionBar.hidden ? filters.firstElementChild
+        : editorOpener === editCollection && collectionBar.hidden ? createCollection : editorOpener;
+      next.focus({ preventScroll: true });
+    });
+    window.addEventListener('hashchange', () => {
+      if (editor.open && location.hash !== '#my-profile/bookmarks') editor.close();
+    });
+    grid.addEventListener('click', event => {
+      const button = event.target.closest('[data-remove-bookmark]');
+      if (!button) return;
+      const card = button.closest('.bookmark-card');
+      const next = card.nextElementSibling || card.previousElementSibling;
+      toggleBookmark(card.dataset.bookmarkId, button);
+      drawBookmarks();
+      const nextCard = [...grid.children].find(item => item.dataset.bookmarkId === next?.dataset.bookmarkId);
+      (nextCard?.querySelector('[data-remove-bookmark]') || title).focus();
+    });
+    for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+      toast.addEventListener(event, () => queueMicrotask(scheduleToastDismissal));
+    }
+    toastAction.addEventListener('click', () => openCollections(toastPost));
+    toastDismiss.addEventListener('click', () => {
+      byId.get(toastPost)?.querySelector('[data-save]').focus();
+      clearToast();
+    });
+    form.querySelector('[data-bookmark-cancel]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      if (!toast.hidden) toastAction.focus({ preventScroll: true });
+      scheduleToastDismissal();
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!inMemoryOnly) state = readState();
+      if (!state.saved.includes(dialogPost)) {
+        dialog.close();
+        return;
+      }
+      const chosen = new Set([...choices.querySelectorAll(':checked')].map(choice => choice.value));
+      const name = collectionName.value.trim();
+      if (name) {
+        const existing = state.collections.find(collection => collection.name.toLowerCase() === name.toLowerCase());
+        if (!existing) state.collections.push({ name, posts: [] });
+        chosen.add(existing?.name ?? name);
+      }
+      const options = new Set([...choices.querySelectorAll('input')].map(choice => choice.value));
+      for (const collection of state.collections) {
+        if (chosen.has(collection.name) && !collection.posts.includes(dialogPost)) collection.posts.push(dialogPost);
+        if (!chosen.has(collection.name) && options.has(collection.name)) collection.posts = collection.posts.filter(id => id !== dialogPost);
+      }
+      const persisted = writeState();
+      status.textContent = persisted ? 'Collections updated' : 'Collections updated for this visit';
+      dialog.close();
+      toast.querySelector('.bookmark-toast-message').textContent = status.textContent;
+      toastAction.textContent = 'Manage collections';
+    });
+    window.addEventListener('storage', event => {
+      if (inMemoryOnly || (event.key && event.key !== key && !event.key.startsWith('otherside-save-')) || event.storageArea !== localStorage) return;
+      state = readState();
+      updateButtons();
+      if (toastPost && !state.saved.includes(toastPost)) clearToast();
+      if (!myProfile.hidden) drawBookmarks();
+    });
+    return { render: drawBookmarks, clearToast };
+  }
+
+  posts.forEach(post => {
     const status = post.querySelector('.post-status');
     let shareStatusTimer;
     let shareClearTimer;
@@ -256,19 +900,17 @@
     shareControl.className = 'post-share-control';
     shareButton.before(shareControl);
     shareControl.append(shareButton, shareFeedback);
-    for (const action of ['like', 'save']) {
-      const button = post.querySelector(`[data-${action}]`);
-      const key = `otherside-${action}-${post.dataset.post}`;
-      let active = false;
-      try { active = localStorage.getItem(key) === 'true'; } catch {}
-      button.setAttribute('aria-pressed', String(active));
-      button.addEventListener('click', () => {
-        active = !active;
-        button.setAttribute('aria-pressed', String(active));
-        try { localStorage.setItem(key, String(active)); } catch {}
-        status.textContent = action === 'like' ? '' : `${active ? 'Saved' : 'Save removed'} in this browser.`;
-      });
-    }
+    const likeButton = post.querySelector('[data-like]');
+    const likeKey = `otherside-like-${post.dataset.post}`;
+    let liked = false;
+    try { liked = localStorage.getItem(likeKey) === 'true'; } catch {}
+    likeButton.setAttribute('aria-pressed', String(liked));
+    likeButton.addEventListener('click', () => {
+      liked = !liked;
+      likeButton.setAttribute('aria-pressed', String(liked));
+      try { localStorage.setItem(likeKey, String(liked)); } catch {}
+      status.textContent = '';
+    });
     post.querySelectorAll('[data-post-share]').forEach(button => button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(new URL(post.querySelector('.post-card')?.getAttribute('href') || `${location.pathname}#${post.id}`, location.origin).href);
@@ -957,6 +1599,7 @@
   function updateFollow() {
     follow.textContent = following ? 'Following' : 'Follow';
     follow.setAttribute('aria-pressed', String(following));
+    document.getElementById('my-following-count').textContent = following ? '1' : '0';
   }
   updateFollow();
   follow.addEventListener('click', () => {
