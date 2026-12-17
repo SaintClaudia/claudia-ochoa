@@ -699,12 +699,10 @@
       deleteForm.hidden = true;
       showDelete.hidden = !name;
       const members = new Set(state.collections.find(collection => collection.name === name)?.posts);
-      memberChoices.classList.toggle('collection-pills', !name);
       memberChoices.replaceChildren(...state.saved.filter(id => byId.has(id)).map(id => {
         const item = byId.get(id);
         const text = bookmarkTitle(item);
         const choice = collectionCheckbox(id, text, members.has(id));
-        if (name) return choice;
         choice.classList.add('collection-item');
         const caption = document.createElement('span');
         caption.className = 'collection-member-title';
