@@ -491,6 +491,7 @@
     const renameField = renameForm.elements.namedItem('name');
     const memberFields = document.getElementById('collection-member-fields');
     const memberChoices = memberFields.querySelector('.bookmark-choices');
+    const textThumbnail = document.getElementById('collection-text-thumbnail');
     const showDelete = renameForm.querySelector('[data-show-delete]');
     const keepCollection = deleteForm.querySelector('[data-keep-collection]');
     const grid = myProfile.querySelector('.bookmarks-grid');
@@ -499,7 +500,7 @@
     const cardTemplate = document.getElementById('bookmark-card');
     const toast = document.querySelector('.bookmark-toast');
     const toastAction = toast.querySelector('.bookmark-toast-action');
-    const toastDismiss = toast.querySelector('.bookmark-toast-dismiss');
+    const toastMessage = toast.querySelector('.bookmark-toast-message');
     const status = document.getElementById('bookmark-status');
     const dialog = document.getElementById('bookmark-dialog');
     const form = dialog.querySelector('form');
@@ -611,7 +612,6 @@
           card.classList.add(...item.classList);
           card.dataset.post = item.dataset.post;
           card.dataset.postType = item.dataset.postType;
-          card.querySelector('.bookmark-card-actions').classList.add('post-actions');
           link.replaceChildren(preview);
         } else {
           const image = item.querySelector('.collection-art img');
@@ -655,11 +655,10 @@
       const persisted = writeState();
       updateButtons();
       clearToast();
-      status.textContent = saving ? (persisted ? 'Saved to bookmarks' : 'Bookmarked for this visit') : 'Bookmark removed';
+      status.textContent = saving ? (persisted ? 'Added to Favorites' : 'Added to Favorites for this visit') : 'Bookmark removed';
       if (saving) {
         toastPost = id;
-        toast.querySelector('.bookmark-toast-message').textContent = status.textContent;
-        toastAction.textContent = 'Add to collection';
+        toastMessage.textContent = status.textContent;
         (button.closest('.post-actions') || button).after(toast);
         toast.hidden = false;
         scheduleToastDismissal();
@@ -670,7 +669,6 @@
       if (!state.saved.includes(id)) return;
       dialogPost = id;
       form.reset();
-      dialog.querySelector('h2').textContent = toastAction.textContent;
       dialog.querySelector('#bookmark-dialog-post').textContent = bookmarkTitle(byId.get(id));
       choices.replaceChildren(...state.collections.map(({ name, posts: members }) =>
         collectionCheckbox(name, name, members.includes(id))));
@@ -704,13 +702,18 @@
       memberChoices.classList.toggle('collection-pills', !name);
       memberChoices.replaceChildren(...state.saved.filter(id => byId.has(id)).map(id => {
         const item = byId.get(id);
-        const choice = collectionCheckbox(id, bookmarkTitle(item), members.has(id));
+        const text = bookmarkTitle(item);
+        const choice = collectionCheckbox(id, text, members.has(id));
         if (name) return choice;
         choice.classList.add('collection-item');
-        choice.append(choice.querySelector('input'));
+        const caption = document.createElement('span');
+        caption.className = 'collection-member-title';
+        caption.textContent = text;
+        caption.title = text;
         const image = item.querySelector('.post-preview img, .collection-art img');
+        let art;
         if (image) {
-          const art = document.createElement('span');
+          art = document.createElement('span');
           art.className = 'collection-art';
           const thumbnail = new Image(40, 40);
           thumbnail.alt = '';
@@ -722,8 +725,10 @@
           }
           thumbnail.src = image.src;
           art.append(thumbnail);
-          choice.prepend(art);
+        } else {
+          art = textThumbnail.content.firstElementChild.cloneNode(true);
         }
+        choice.replaceChildren(choice.querySelector('input'), art, caption);
         return choice;
       }));
       memberFields.hidden = !memberChoices.childElementCount;
@@ -844,7 +849,9 @@
       toast.addEventListener(event, () => queueMicrotask(scheduleToastDismissal));
     }
     toastAction.addEventListener('click', () => openCollections(toastPost));
-    toastDismiss.addEventListener('click', () => {
+    toast.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
       byId.get(toastPost)?.querySelector('[data-save]').focus();
       clearToast();
     });
@@ -875,8 +882,7 @@
       const persisted = writeState();
       status.textContent = persisted ? 'Collections updated' : 'Collections updated for this visit';
       dialog.close();
-      toast.querySelector('.bookmark-toast-message').textContent = status.textContent;
-      toastAction.textContent = 'Manage collections';
+      toastMessage.textContent = status.textContent;
     });
     window.addEventListener('storage', event => {
       if (inMemoryOnly || (event.key && event.key !== key && !event.key.startsWith('otherside-save-')) || event.storageArea !== localStorage) return;

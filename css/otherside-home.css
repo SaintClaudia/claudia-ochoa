@@ -1078,6 +1078,9 @@ body.messages-open{overflow:hidden}
 #bookmark-filters { flex: 1; min-width: 0; }
 #bookmark-filters button, .collection-editor-picker .post-filters button { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .collection-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex: none;
   min-height: 40px;
   margin-left: auto;
@@ -1086,30 +1089,25 @@ body.messages-open{overflow:hidden}
   background: transparent;
   color: #222;
   font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
   cursor: pointer;
 }
 .collection-action-link:hover { color: #555; }
+.collection-action-link svg { width: 20px; height: 20px; flex: none; }
 #create-bookmark-collection {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   margin-bottom: 6px;
-  text-decoration: none;
   white-space: nowrap;
 }
-#create-bookmark-collection svg { width: 20px; height: 20px; flex: none; }
 @media (max-width: 360px) {
   .my-profile .profile-tabs { gap: 6px; }
   #create-bookmark-collection { gap: 4px; font-size: 13px; }
 }
 .bookmarks-empty { margin: 0; padding: 48px 0; text-align: center; color: #666; }
 .bookmarks-grid { padding: 0; margin: 0; list-style: none; }
+.bookmark-card { position: relative; }
+.bookmark-card > .post-bookmark { z-index: 1; }
+.bookmark-card:hover > .post-bookmark { opacity: 1; pointer-events: auto; }
 .bookmark-card:not(.post) {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   min-width: 0;
   border: 1px solid #e2e2e2;
   border-radius: 14px;
@@ -1128,59 +1126,41 @@ body.messages-open{overflow:hidden}
   color: #fff;
 }
 .bookmark-preview img { width: 100%; height: 100%; min-height: 0; display: block; }
-.bookmark-title { display: block; padding: 14px 14px 0; font-weight: 550; overflow-wrap: anywhere; }
-.bookmark-card-actions { display: flex; justify-content: flex-end; gap: 4px; padding: 4px 8px; }
-.bookmark-card-actions.post-actions { padding: 0; }
-.bookmark-card-actions button, .bookmark-toast-dismiss {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.bookmark-card-actions button:hover { background: #f0f0f0; }
-.bookmark-card.post .bookmark-card-actions button:hover { background: transparent; color: #222; }
-.bookmark-card.thought-post .bookmark-card-actions button { color: #aaa; }
-.bookmark-card.thought-post .bookmark-card-actions button:hover { color: #fff; }
-.bookmark-card-actions svg, .bookmark-toast-dismiss svg { width: 19px; height: 19px; }
+.bookmark-title { display: block; padding: 14px; font-weight: 550; overflow-wrap: anywhere; }
 .bookmark-toast {
   position: fixed;
   right: 24px;
   bottom: 24px;
   z-index: 25;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  width: min(435px, calc(100% - 32px));
-  padding: 10px 8px 10px 16px;
-  border: 1px solid #444;
-  border-radius: 14px;
-  background: #171717;
-  color: #fff;
-  box-shadow: 0 8px 28px #0003;
+  gap: 10px;
+  width: min(360px, calc(100% - 32px));
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #2d2d2df5;
+  color: #f8f8f8;
+  box-shadow: 0 5px 18px #0003;
   font-size: 14px;
+  line-height: 1.25;
 }
-.bookmark-toast strong { display: block; font-weight: 600; }
-.bookmark-toast a { color: #ddd; text-decoration: underline; text-underline-offset: 3px; }
+.bookmark-toast-check { width: 19px; height: 19px; }
+.bookmark-toast-message { font-weight: 550; }
 .bookmark-toast-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 44px;
-  padding: 6px 10px;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: #fff;
-  color: #171717;
-  font-size: 13px;
+  background: transparent;
+  color: #76bdff;
   font-weight: 600;
   cursor: pointer;
 }
-.bookmark-toast-action:hover { background: #eee; }
-.bookmark-toast-dismiss:hover { background: #333; }
+.bookmark-toast-action svg { width: 12px; height: 12px; }
+.bookmark-toast-action:hover { color: #a9d6ff; }
 .bookmark-toast :focus-visible { outline-color: #fff; outline-offset: 2px; }
 .bookmark-dialog, .account-dialog {
   width: min(435px, calc(100% - 32px));
@@ -1225,11 +1205,30 @@ body.messages-open{overflow:hidden}
 .bookmark-create input:focus { outline: none; }
 .bookmark-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .bookmark-dialog-actions button { min-height: 44px; cursor: pointer; }
+#bookmark-dialog .bookmark-dialog-actions { flex-wrap: wrap; }
+.bookmark-dialog-favorites {
+  align-self: center;
+  margin-right: auto;
+  padding: 8px 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 #rename-collection, .collection-editor-picker { margin-top: 18px; }
 #collection-member-fields { margin: 16px 0 0; }
 #collection-member-fields .collection-pills { display: flex; gap: 8px; }
-#collection-member-fields .collection-pills label:not(:has(.collection-art)) { padding-left: 14px; }
+#collection-member-fields .collection-pills input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+#collection-member-fields .collection-pills label:has(input:focus-visible) { outline: 2px solid #666; outline-offset: 2px; }
 #collection-member-fields .collection-pills label:has(input:checked) { background: #222; color: #fff; }
+.collection-member-title { min-width: 0; max-width: 36ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.collection-text-art { display: grid; place-items: center; background: #3a3a3a; color: #fff; }
+.collection-text-art svg { width: 19px; height: 19px; }
 #collection-editor .bookmark-dialog-actions { flex-wrap: wrap; }
 .collection-delete-action { margin-right: auto; }
 .collection-delete-action, .collection-delete-action:hover { color: #9b2029; }
