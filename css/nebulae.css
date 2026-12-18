@@ -60,11 +60,6 @@
 .neb-radio-device .neb-station-art.explosion{background:url('/images/nebulae-noise-explosion.webp') center/cover;filter:none!important}
 .neb-radio-device .neb-station-art.afterhours{background:radial-gradient(circle at 65% 28%,#f0d9be 0 8%,transparent 8.5%),linear-gradient(160deg,#10152933,#070b21aa),url('/images/nebulae-cosmic.webp') center/cover;filter:none!important}
 
-/* Extra stations fill the existing device viewport without enlarging it. */
-.neb-preview-device.neb-radio-device{aspect-ratio:var(--preview-device-ratio);display:grid;grid-template-rows:minmax(0,1fr) auto}
-.neb-preview-device.neb-radio-device>.neb-stream-shell{min-height:0;overflow:hidden}
-.neb-radio-device .neb-stream-main{min-height:0;overflow:hidden}
-
 /* The hero preview needs natural height before the title below it. */
 @media(max-width:800px){
   .cs-nebulae-hero .project-art{container-type:normal;flex:none;margin:0}

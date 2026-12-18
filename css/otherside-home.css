@@ -52,6 +52,7 @@ body{background:#fafafa}.people-toolbar{height:84px;display:flex;align-items:cen
 .profile-social .mutual-avatars i{width:40px;height:40px}
 .profile-social .mutual-avatars i+i{margin-left:-10px}
 @media(max-width:780px){.people-toolbar>.profile-metrics{gap:16px}.people-toolbar>.profile-metrics dd,.people-toolbar>.profile-metrics dt{font-size:14px}}
+@media(min-width:521px) and (max-width:680px){.people-toolbar>.profile-metrics{width:auto}}
 @media(max-width:680px){.profile-social .mutual-connections{align-items:flex-start}}
 @media(max-width:520px){.people-toolbar{height:auto;min-height:64px;flex-wrap:wrap;gap:4px 12px;padding-bottom:12px}.people-toolbar>.profile-metrics{width:100%;justify-content:flex-start;margin:0;gap:20px}.people-toolbar>.profile-metrics dd,.people-toolbar>.profile-metrics dt{font-size:13px}}
 
@@ -199,7 +200,8 @@ body{background:#fafafa}.people-toolbar{height:84px;display:flex;align-items:cen
 :is(#posts, .bookmarks-grid) .sample-video{display:block;width:100%;aspect-ratio:9/14;object-fit:contain;background:#111}
 :is(#posts, .bookmarks-grid) .thought-post{background:#171717;color:#f7f7f7;border-color:#171717}
 :is(#posts, .bookmarks-grid) .thought-post .post-copy{padding:22px 26px 30px}
-:is(#posts, .bookmarks-grid) .thought-post .post-copy h2{font-size:clamp(28px,2.7vw,42px);font-weight:500;line-height:1.17;margin-bottom:24px}
+:is(#posts, .bookmarks-grid) .thought-post .post-copy h2{font-size:clamp(28px,2.7vw,42px);font-weight:500;line-height:1.17;margin-bottom:24px;padding-inline-end:42px}
+@media(max-width:360px){:is(#posts, .bookmarks-grid) .thought-post .post-copy h2{padding:44px 0 0}}
 :is(#posts, .bookmarks-grid) .thought-post .post-copy p{color:#aaa;font-size:17px;line-height:1.6}
 #posts .thought-post .post-author span{color:#fff}
 #posts .thought-post .post-author small,#posts .thought-post .post-actions button{color:#aaa}
@@ -1098,7 +1100,7 @@ body.messages-open{overflow:hidden}
   margin-bottom: 6px;
   white-space: nowrap;
 }
-@media (max-width: 440px) {
+@media (max-width: 600px) {
   #create-bookmark-collection { justify-content: center; min-width: 40px; }
   #create-bookmark-collection span { display: none; }
 }
