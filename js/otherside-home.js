@@ -25,6 +25,30 @@
   const createCollection = document.getElementById('create-bookmark-collection');
   const savedCardTemplate = document.getElementById('bookmark-card');
   const skipLink = document.querySelector('.skip-link');
+  const railMoreToggle = document.querySelector('.rail-more-toggle');
+  const railMorePanel = document.getElementById('rail-more-panel');
+  const mobileRail = window.matchMedia('(max-width: 520px)');
+
+  function closeRailMore() {
+    railMoreToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  railMoreToggle.addEventListener('click', () => {
+    const expanded = railMoreToggle.getAttribute('aria-expanded') === 'true';
+    railMoreToggle.setAttribute('aria-expanded', String(!expanded));
+  });
+  document.addEventListener('click', event => {
+    if (!railMoreToggle.contains(event.target) && !railMorePanel.contains(event.target)) closeRailMore();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && railMoreToggle.getAttribute('aria-expanded') === 'true') {
+      closeRailMore();
+      railMoreToggle.focus();
+    }
+  });
+  window.addEventListener('hashchange', closeRailMore);
+  mobileRail.addEventListener('change', closeRailMore);
+
   const tabs = [...document.querySelectorAll('[data-filter]')];
   const sections = [...document.querySelectorAll('[data-section]')];
   const query = document.getElementById('profile-query');
