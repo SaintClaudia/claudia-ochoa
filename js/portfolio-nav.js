@@ -1,4 +1,13 @@
 (() => {
+  const copyrightYear = document.querySelector('[data-copyright-year]');
+  if (copyrightYear) {
+    const updateCopyrightYear = () => {
+      copyrightYear.textContent = String(new Date().getFullYear());
+    };
+    updateCopyrightYear();
+    window.addEventListener('pageshow', updateCopyrightYear);
+    window.setInterval(updateCopyrightYear, 60_000);
+  }
   const menu = document.querySelector('#site-menu');
   const menuToggle = document.querySelector('.site-menu-toggle');
   const menuClose = document.querySelector('.site-menu-close');
