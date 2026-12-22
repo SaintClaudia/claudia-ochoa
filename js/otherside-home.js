@@ -1311,7 +1311,7 @@
   blockButton.addEventListener('click', toggleProfileBlock);
   unblockButton.addEventListener('click', toggleProfileBlock);
   const members = [
-    { id: 'claudia', name: 'Claudia Ochoa', handle: 'claudiaochoa', image: '/images/claudia-ochoa-headshot.webp' }
+    { id: 'claudia', name: 'Claudia Ochoa', handle: 'claudiaochoa', image: '/images/claudia-ochoa-mural-avatar.webp' }
   ];
   const workspace = document.getElementById('messages');
   const conversationList = document.getElementById('conversation-list');

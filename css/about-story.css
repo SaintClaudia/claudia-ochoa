@@ -32,7 +32,7 @@
       box-shadow:var(--editorial-shadow);
     }
     #claudia-about-design .portrait {
-      display:block; width:100%; height:auto; aspect-ratio:1;
+      display:block; width:100%; height:auto;
       object-fit:cover; justify-self:center;
     }
     #claudia-about-design .bio p {font-size:var(--site-body-size); color:var(--secondary); line-height:var(--site-body-leading); margin:0 0 18px;}
